@@ -6,7 +6,11 @@ from groq import Groq
 from memory import save_message, load_history
 from capabilities.search import web_search
 from capabilities.email_sender import send_email
-from capabilities.computer_control import execute_computer_command
+try:
+    from capabilities.computer_control import execute_computer_command
+    COMPUTER_CONTROL_ENABLED = True
+except Exception:
+    COMPUTER_CONTROL_ENABLED = False
 
 api_key = get_secret("GROQ_API_KEY")
 if not api_key:
@@ -104,7 +108,7 @@ def chat(user_message, session_id="default"):
             "content": msg["content"]
         })
 
-    if should_control_computer(user_message):
+    if COMPUTER_CONTROL_ENABLED and should_control_computer(user_message):
         result = execute_computer_command(user_message)
         save_message(session_id, "user", user_message)
         save_message(session_id, "assistant", result)
